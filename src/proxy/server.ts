@@ -9,10 +9,10 @@
  */
 
 import { Hono } from 'hono';
-import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
 import { stream } from 'hono/streaming';
 import { serve } from '@hono/node-server';
+import { LOOPBACK_HOST, localOnly } from './local-only.js';
 import { getStorageAdapter, type SQLiteAdapter } from '../storage/database.js';
 import { getPredictionEngine } from '../predictor/index.js';
 import { getRouter, type RoutingDecision } from '../router/index.js';
@@ -135,7 +135,7 @@ export function createProxy(config: Partial<ProxyConfig> = {}, storage?: SQLiteA
   };
   
   // Middleware
-  app.use('*', cors());
+  app.use('*', localOnly);
   app.use('*', logger());
   
   // Dashboard UI - serve HTML at root
@@ -455,6 +455,7 @@ export async function startProxy(port: number = 4141) {
   const server = serve({
     fetch: app.fetch,
     port,
+    hostname: LOOPBACK_HOST,
   });
 
   console.log(`✓ Cruise running at http://localhost:${port}`);
